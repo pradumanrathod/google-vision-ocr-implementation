@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #ffffff; /* light white */
+  --card: #ffffff;
+  --muted: #6b7280;
+  --primary: #8e9bab;
+  --accent: #0fb5a3;
+  --glass: rgba(90, 96, 104, 0.06);
+}
+
+html, body, #root { height: 100%; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background-color: var(--bg);
+  color: var(--primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.profile-card {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(11,37,69,0.08);
+  max-width: 380px;
+}
+
+.profile-header {
+  height: 84px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.profile-header input {
+  color: white;
+  font-weight:700;
+  letter-spacing:0.8px;
+}
+
+.avatar {
+  width:88px;
+  height:88px;
+  margin-top:-44px;
+  margin-left:6px;
+  margin-right:6px;
+  border-radius:9999px;
+  background: linear-gradient(180deg, #fff, #f3f4f6);
+  border: 4px solid var(--card);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--muted);
+  box-shadow:0 6px 20px rgba(11,37,69,0.08);
+  cursor: pointer;
+}
+
+.name-input {
+  font-family: 'Merriweather', serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.designation-input {
+  color: var(--muted);
+}
+
+.field-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #e6e9ef;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--primary);
+}
+
+.field-input::placeholder { color: #9aa3b2; }
+.website-display { display:inline-block; color:var(--accent); text-decoration:none; padding:10px 0; font-weight:600; }
+
+.info-group { gap: 8px; }
+
+.social-icons { display:flex; gap:12px; margin-top:8px; }
+.social-icon { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:8px; background:var(--glass); color:var(--primary); transition:transform .12s ease, background .12s; margin: 0 6px; }
+.social-icon:hover { transform: translateY(-3px); background: rgba(11,37,69,0.06); }
+.social-icon svg { width:18px; height:18px; }
+
+/* Small responsive tweaks */
+@media (max-width: 420px) {
+  .profile-card { margin: 0 16px; }
+  .profile-header { height: 72px; }
+  .avatar { width:76px; height:76px; margin-top:-38px; }
+}
