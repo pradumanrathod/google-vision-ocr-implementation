@@ -31,7 +31,7 @@ export default function UploadCard() {
       const form = new FormData()
       form.append('image', file)
 
-      const res = await axios.post('http://localhost:5000/api/cards/upload', form, {
+      const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/cards/upload`, form, {
         headers: { 'Content-Type': 'multipart/form-data' },
         timeout: 30000,
       })

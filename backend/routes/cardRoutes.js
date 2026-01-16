@@ -13,15 +13,8 @@ const { preprocessImage } = require('../utils/preprocess');
 
 /* -------------------- MULTER SETUP -------------------- */
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, '..', 'uploads'));
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${uuidv4()}${ext}`);
-  },
-});
+// Use memory storage for serverless environment
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   const allowed = ['.png', '.jpg', '.jpeg'];
@@ -45,17 +38,29 @@ router.get('/test', (req, res) => {
 });
 
 /* -------------------- OCR UPLOAD -------------------- */
+const os = require('os');
+const fsPromises = require('fs').promises;
 
 router.post('/upload', upload.single('image'), async (req, res) => {
+  let tempFilePath = null;
+  let processedPath = null;
+  
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No image uploaded' });
     }
 
-    const imagePath = path.join(__dirname, '..', 'uploads', req.file.filename);
+    // Write buffer to temp file
+    const tempDir = os.tmpdir();
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    const tempFileName = `${uuidv4()}${ext}`;
+    tempFilePath = path.join(tempDir, tempFileName);
+    
+    await fsPromises.writeFile(tempFilePath, req.file.buffer);
 
     // OCR
-   const processedPath = await preprocessImage(imagePath);
+    // Ensure preprocessImage returns a valid path we can use
+   processedPath = await preprocessImage(tempFilePath);
    const rawText = await recognizeImage(processedPath);
 
 
@@ -146,6 +151,20 @@ router.post('/upload', upload.single('image'), async (req, res) => {
   } catch (err) {
     console.error('OCR error:', err);
     res.status(500).json({ message: 'Failed to process image' });
+  } finally {
+    // Clean up temp files
+    try {
+      if (tempFilePath) await fsPromises.unlink(tempFilePath).catch(() => {});
+      // If preprocessImage creates a new file (e.g. _processed), we should try to clean it too
+      // However, we need to know what preprocessImage returns. 
+      // Based on previous read, it appends _processed. 
+      // If processedPath is different from tempFilePath, delete it too.
+      if (processedPath && processedPath !== tempFilePath) {
+         await fsPromises.unlink(processedPath).catch(() => {});
+      }
+    } catch (cleanupErr) {
+      console.error('Cleanup error:', cleanupErr);
+    }
   }
 });
 
